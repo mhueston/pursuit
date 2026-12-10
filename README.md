@@ -1,5 +1,7 @@
 # Pursuit
 
+**Live app:** https://pursuit-flax.vercel.app
+
 A job application tracker and networking CRM. Track every job you apply to, the people you know at each company, and when to follow up.
 
 Built with React, Vite, Tailwind CSS, and Supabase.
@@ -76,4 +78,5 @@ Every table uses Supabase **Row Level Security**. Each row stores the `user_id` 
 - [x] Step 2: Applications kanban board (add, edit, drag between stages) and visual refresh
 - [x] Step 3: Contacts CRM, touchpoint log, and linking contacts to applications
 - [x] Step 4: Today view with an Up next list, weekly goal, and pipeline
-- [ ] Step 5: Deploy to Vercel and add to madisonhueston.com
+- [x] Step 5: Deploy to Vercel (vercel.json sends every page to the app so refreshes work)
+- [ ] Step 6: Add to madisonhueston.com with a case study
