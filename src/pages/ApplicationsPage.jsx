@@ -11,6 +11,7 @@ import {
 import { CHEERS } from '../lib/guidance'
 import Board from '../components/board/Board'
 import ApplicationDrawer from '../components/ApplicationDrawer'
+import ImportDrawer from '../components/ImportDrawer'
 
 /*
   The Applications page. It owns the list of jobs and passes it down
@@ -24,6 +25,7 @@ export default function ApplicationsPage() {
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [editing, setEditing] = useState(null) // the job open in the side panel, or null
+  const [importing, setImporting] = useState(false) // the Import from email panel
   const [cheer, setCheer] = useState('') // a short encouraging line after moving a card
 
   useEffect(() => {
@@ -109,6 +111,12 @@ export default function ApplicationsPage() {
             />
           </label>
           <button
+            onClick={() => setImporting(true)}
+            className="rounded-full bg-cloud px-6 py-3 text-sm font-semibold transition-colors hover:bg-line"
+          >
+            Import from email
+          </button>
+          <button
             onClick={() => setEditing({ status: 'saved' })}
             className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
           >
@@ -162,6 +170,10 @@ export default function ApplicationsPage() {
           onClose={() => setEditing(null)}
           onApplicationChanged={replace}
         />
+      )}
+
+      {importing && (
+        <ImportDrawer applications={applications} onImported={setApplications} onClose={() => setImporting(false)} />
       )}
     </>
   )

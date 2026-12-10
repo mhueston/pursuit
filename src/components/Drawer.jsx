@@ -18,7 +18,7 @@ export function closeDrawer(e) {
   e.currentTarget.closest('dialog')?.close()
 }
 
-export default function Drawer({ title, subtitle, children, footer, onClose }) {
+export default function Drawer({ title, subtitle, children, footer, onClose, wide = false }) {
   const dialogRef = useRef(null)
 
   // Open as a modal as soon as the component appears.
@@ -33,7 +33,7 @@ export default function Drawer({ title, subtitle, children, footer, onClose }) {
       // Clicking the dimmed background (the dialog itself, outside the panel) closes it
       onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
       aria-labelledby="drawer-title"
-      className="m-0 ml-auto h-dvh max-h-none w-full max-w-lg bg-white p-0 text-ink backdrop:bg-ink/30 backdrop:backdrop-blur-sm sm:rounded-l-3xl"
+      className={`m-0 ml-auto h-dvh max-h-none w-full ${wide ? 'max-w-2xl' : 'max-w-lg'} bg-white p-0 text-ink backdrop:bg-ink/30 backdrop:backdrop-blur-sm sm:rounded-l-3xl`}
     >
       <div className="flex h-full flex-col">
         <header className="flex items-start justify-between gap-4 px-7 pt-7 pb-2">

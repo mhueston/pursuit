@@ -53,6 +53,26 @@ Open the link it prints (usually http://localhost:5173). Create an account, conf
 
 Next time you only need `npm run dev`.
 
+## Email import setup (optional)
+
+Pursuit can scan Gmail for application confirmations, interview invites, offers, and rejections. Pasting an email works without any setup. Scanning Gmail needs a free Google Cloud project:
+
+1. Go to [console.cloud.google.com](https://console.cloud.google.com), create a project called `Pursuit`.
+2. **APIs & Services > Library**: search for **Gmail API** and click **Enable**.
+3. **APIs & Services > OAuth consent screen** (also called Google Auth Platform):
+   - App name `Pursuit`, your email as support and developer contact.
+   - Audience: **External**. Leave it in **Testing**.
+   - Data access / scopes: add `https://www.googleapis.com/auth/gmail.readonly`.
+   - Test users: add every Gmail address that should be able to scan (yours first). Up to 100.
+4. **APIs & Services > Credentials > Create credentials > OAuth client ID**:
+   - Type: **Web application**.
+   - Authorized JavaScript origins: `http://localhost:5173` and your Vercel URL (for example `https://pursuit-flax.vercel.app`). No redirect URIs needed.
+5. Copy the **Client ID** into `.env` as `VITE_GOOGLE_CLIENT_ID`, and add the same variable in Vercel (Settings > Environment Variables), then redeploy.
+
+**Why only testers?** Reading Gmail is a "restricted" permission. Public apps need Google's paid security review. In Testing mode, only the accounts you list can use it, which is perfect for a portfolio project.
+
+**Privacy:** Email is read in the browser with a short-lived token that's never saved. Supabase only stores the ids of emails you've reviewed (so they don't reappear), plus the subject line in the job's notes when you import it.
+
 ## How the code is organized
 
 ```
@@ -80,5 +100,5 @@ Every table uses Supabase **Row Level Security**. Each row stores the `user_id` 
 - [x] Step 4: Today view with an Up next list, weekly goal, and pipeline
 - [x] Step 5: Deploy to Vercel (vercel.json sends every page to the app so refreshes work)
 - [x] Step 6: Coach (follow-up timing, stage tips, resume tailoring helper, message starters, Guide page)
-- [ ] Step 7: Import applications from email (Gmail scan + paste)
+- [x] Step 7: Import applications from email (Gmail scan + paste, with review)
 - [ ] Step 8: Add to madisonhueston.com with a case study
