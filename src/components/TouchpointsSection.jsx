@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react'
 import { TOUCHPOINT_KINDS, deleteTouchpoint, listTouchpoints, logTouchpoint } from '../lib/contacts'
-import { relativeDay, today } from '../lib/dates'
+import { daysUntil, relativeDay, today } from '../lib/dates'
 import { DrawerSection } from './Drawer'
 import { smallInputClass } from './FormField'
+import FollowUpSuggestions from './coach/FollowUpSuggestions'
 
 const kindLabel = (id) => TOUCHPOINT_KINDS.find((k) => k.id === id)?.label ?? id
 
 /*
   Inside the contact panel: a running log of every time you've been
   in touch, newest first. Logging one also sets "Last talked".
+  Below it, the coach suggests when to reach out next.
 */
-export default function TouchpointsSection({ contact, onLogged }) {
+export default function TouchpointsSection({ contact, onLogged, onPickFollowUp }) {
   const [entries, setEntries] = useState(null)
   const [draft, setDraft] = useState({ kind: 'message', happened_on: today(), summary: '' })
   const [saving, setSaving] = useState(false)
@@ -115,6 +117,20 @@ export default function TouchpointsSection({ contact, onLogged }) {
           ))}
         </ol>
       )}
+      {entries && (
+        <FollowUpSuggestions
+          lastTouchpoint={entries[0] ?? recentMeeting(contact)}
+          currentFollowUp={contact.follow_up_on}
+          onPick={onPickFollowUp}
+        />
+      )}
     </DrawerSection>
   )
+}
+
+// No touchpoints yet, but you met them this week? Treat the meeting as the
+// last touchpoint so the coach suggests a thank-you.
+function recentMeeting(contact) {
+  if (contact.met_on && daysUntil(contact.met_on) >= -7) return { kind: 'event', happened_on: contact.met_on }
+  return null
 }

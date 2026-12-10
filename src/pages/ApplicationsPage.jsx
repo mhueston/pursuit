@@ -8,6 +8,7 @@ import {
   topPosition,
   updateApplication,
 } from '../lib/applications'
+import { CHEERS } from '../lib/guidance'
 import Board from '../components/board/Board'
 import ApplicationDrawer from '../components/ApplicationDrawer'
 
@@ -23,6 +24,7 @@ export default function ApplicationsPage() {
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [editing, setEditing] = useState(null) // the job open in the side panel, or null
+  const [cheer, setCheer] = useState('') // a short encouraging line after moving a card
 
   useEffect(() => {
     listApplications()
@@ -51,10 +53,12 @@ export default function ApplicationsPage() {
 
     replace({ ...application, ...changes }) // update the screen first
     setError('')
+    setCheer(CHEERS[status]?.(application.company) ?? '')
     try {
       replace(await updateApplication(application.id, changes))
     } catch (err) {
       setApplications(before) // undo on failure
+      setCheer('')
       setError(`Couldn't move ${application.company}. ${err.message}`)
     }
   }
@@ -63,12 +67,14 @@ export default function ApplicationsPage() {
     if (editing.id) {
       // Moving stages from the form also puts the card at the top of its new column.
       const stageChanged = values.status !== editing.status
-      const changes = stageChanged ? { ...values, ...moveChanges(editing, values.status, applications) } : values
+      const changes = stageChanged ? { ...values, ...moveChanges({ ...editing, ...values }, values.status, applications) } : values
       // If you typed your own "Date applied", keep yours.
       if (values.date_applied) changes.date_applied = values.date_applied
       replace(await saveApplication(editing.id, changes))
     } else {
-      const created = await createApplication(values, topPosition(applications, values.status))
+      // New jobs added straight to Applied get the same 2-week check-in reminder.
+      const coach = values.status === 'applied' ? moveChanges(values, 'applied', applications) : {}
+      const created = await createApplication({ ...values, ...coach }, topPosition(applications, values.status))
       setApplications((list) => [created, ...list])
     }
     setEditing(null)
@@ -111,6 +117,20 @@ export default function ApplicationsPage() {
         </div>
       </div>
 
+      {/* Encouragement after moving a card. Always in the page so screen readers announce it. */}
+      <p
+        className={cheer ? 'mt-6 flex items-center justify-between gap-4 rounded-2xl bg-offer/10 px-5 py-3 text-sm font-medium' : 'sr-only'}
+        role="status"
+        aria-live="polite"
+      >
+        {cheer}
+        {cheer && (
+          <button type="button" onClick={() => setCheer('')} className="text-xs font-semibold text-muted hover:text-ink">
+            Dismiss
+          </button>
+        )}
+      </p>
+
       {error && (
         <p className="mt-6 rounded-2xl bg-coral/10 px-5 py-3 text-sm text-coral" role="alert">
           {error}
@@ -140,6 +160,7 @@ export default function ApplicationsPage() {
           onSave={handleSave}
           onDelete={handleDelete}
           onClose={() => setEditing(null)}
+          onApplicationChanged={replace}
         />
       )}
     </>

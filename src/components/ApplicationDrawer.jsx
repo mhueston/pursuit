@@ -4,6 +4,8 @@ import useDrawerForm from '../lib/useDrawerForm'
 import Drawer, { closeDrawer } from './Drawer'
 import Field, { DrawerButtons, inputClass } from './FormField'
 import PeopleSection from './PeopleSection'
+import StageTips from './coach/StageTips'
+import TailoringHelper from './coach/TailoringHelper'
 
 /*
   The side panel for adding or editing a job.
@@ -11,8 +13,9 @@ import PeopleSection from './PeopleSection'
   Props:
   - application: the job to edit, or a partial one (like { status: 'applied' }) for a new job
   - onSave(values), onDelete(), onClose()
+  - onApplicationChanged(job): called when something saves right away (like the tailoring checklist)
 */
-export default function ApplicationDrawer({ application, onSave, onDelete, onClose }) {
+export default function ApplicationDrawer({ application, onSave, onDelete, onClose, onApplicationChanged }) {
   const isNew = !application?.id
   const form = useDrawerForm(() => toFormValues(application, EMPTY_APPLICATION))
   const { values, update } = form
@@ -99,6 +102,16 @@ export default function ApplicationDrawer({ application, onSave, onDelete, onClo
           </a>
         )}
       </form>
+
+      {/* Tips follow the stage picked in the form, so they change as you change it */}
+      <StageTips status={values.status} />
+
+      <TailoringHelper
+        description={values.job_description}
+        onDescriptionChange={update('job_description')}
+        application={isNew ? null : application}
+        onApplicationChanged={onApplicationChanged}
+      />
 
       {/* People can only be linked once the job exists in the database */}
       {isNew ? (

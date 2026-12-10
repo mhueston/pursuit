@@ -12,6 +12,7 @@ import {
 } from '../lib/applications'
 import { completeFollowUp, deleteContact, listContacts, saveContact } from '../lib/contacts'
 import { buildAgenda, groupAgenda } from '../lib/agenda'
+import { dailyEncouragement } from '../lib/guidance'
 import { addDays, daysUntil, isThisWeek, relativeDay, today } from '../lib/dates'
 import { BellIcon, CalendarIcon, PeopleIcon } from '../components/Icons'
 import ApplicationDrawer from '../components/ApplicationDrawer'
@@ -114,7 +115,7 @@ export default function TodayPage() {
 
   async function saveApp(values) {
     const original = editing.record
-    const changes = values.status !== original.status ? { ...values, ...moveChanges(original, values.status, applications) } : values
+    const changes = values.status !== original.status ? { ...values, ...moveChanges({ ...original, ...values }, values.status, applications) } : values
     if (values.date_applied) changes.date_applied = values.date_applied
     replaceApp(await saveApplication(original.id, changes))
     setEditing(null)
@@ -155,9 +156,14 @@ export default function TodayPage() {
         <EmptyState
           title="Start with one job"
           action={
-            <Link to="/applications" className="inline-block rounded-full bg-primary px-6 py-3 font-semibold text-white hover:bg-primary-dark">
-              Add your first job
-            </Link>
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link to="/applications" className="inline-block rounded-full bg-primary px-6 py-3 font-semibold text-white hover:bg-primary-dark">
+                Add your first job
+              </Link>
+              <Link to="/guide" className="inline-block rounded-full bg-white px-6 py-3 font-semibold hover:bg-line">
+                Read the Guide
+              </Link>
+            </div>
           }
         >
           Save a job you're interested in, even if you haven't applied yet. Then add the people you've met. Your day will come together here.
@@ -210,6 +216,7 @@ export default function TodayPage() {
           <aside className="space-y-4">
             <WeeklyGoal applications={applications} />
             <Pipeline applications={applications} />
+            <Reminder />
           </aside>
         </div>
       )}
@@ -221,6 +228,7 @@ export default function TodayPage() {
           onSave={saveApp}
           onDelete={removeApp}
           onClose={() => setEditing(null)}
+          onApplicationChanged={replaceApp}
         />
       )}
       {editing?.type === 'contact' && (
@@ -389,6 +397,19 @@ function Pipeline({ applications }) {
           </li>
         ))}
       </ul>
+    </section>
+  )
+}
+
+// A different encouraging line each day, with a way into the Guide.
+function Reminder() {
+  return (
+    <section className="rounded-3xl bg-primary/8 p-6" aria-labelledby="reminder-title">
+      <h2 id="reminder-title" className="text-xs font-semibold text-primary">Today's reminder</h2>
+      <p className="mt-2 font-display text-xl leading-snug font-semibold">{dailyEncouragement()}</p>
+      <Link to="/guide" className="mt-3 inline-block text-sm font-semibold text-primary hover:underline">
+        Not sure what's next? Open the Guide
+      </Link>
     </section>
   )
 }

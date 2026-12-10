@@ -152,3 +152,35 @@ create policy "Users manage their own interactions"
 grant select, insert, update, delete
   on public.applications, public.contacts, public.application_contacts, public.interactions
   to authenticated;
+
+
+-- ------------------------------------------------------------
+-- 9. Coach: the job posting text and which resume tailoring
+--    steps are done for each job
+-- ------------------------------------------------------------
+alter table public.applications
+  add column if not exists job_description text,
+  add column if not exists tailoring_done text[] not null default '{}';
+
+
+-- ------------------------------------------------------------
+-- 10. Email import: which emails you've already reviewed, so
+--     the same email never shows up twice. Stores only the Gmail
+--     message id and your decision, never the email itself.
+-- ------------------------------------------------------------
+create table if not exists public.imported_emails (
+  user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  message_id  text not null,
+  decision    text not null check (decision in ('imported', 'skipped')),
+  created_at  timestamptz not null default now(),
+  primary key (user_id, message_id)
+);
+
+alter table public.imported_emails enable row level security;
+
+create policy "Users manage their own imported emails"
+  on public.imported_emails for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+grant select, insert, update, delete on public.imported_emails to authenticated;

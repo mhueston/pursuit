@@ -1,6 +1,7 @@
 import { supabase } from './supabase'
 import { check, pick } from './db'
-import { today } from './dates'
+import { addDays, today } from './dates'
+import { APPLICATION_CHECK_IN_DAYS } from './guidance'
 
 /*
   Everything the app does with the "applications" table lives here,
@@ -41,10 +42,11 @@ export const EMPTY_APPLICATION = {
   next_step: '',
   next_step_date: '',
   notes: '',
+  job_description: '',
 }
 
 // The columns the app is allowed to write.
-const FIELDS = [...Object.keys(EMPTY_APPLICATION), 'position']
+const FIELDS = [...Object.keys(EMPTY_APPLICATION), 'position', 'tailoring_done']
 const clean = (values) => pick(values, FIELDS)
 
 export async function listApplications() {
@@ -94,6 +96,15 @@ export function topPosition(applications, status) {
 */
 export function moveChanges(application, status, allApplications) {
   const changes = { status, position: topPosition(allApplications, status) }
-  if (status === 'applied' && !application.date_applied) changes.date_applied = today()
+  if (status === 'applied') {
+    const applied = application.date_applied || today()
+    if (!application.date_applied) changes.date_applied = applied
+    // The coach: if there's no next step yet, remind you to check in
+    // after about 2 weeks of silence (see lib/guidance.js).
+    if (!application.next_step && !application.next_step_date) {
+      changes.next_step = 'Check in if you haven\'t heard back'
+      changes.next_step_date = addDays(applied, APPLICATION_CHECK_IN_DAYS)
+    }
+  }
   return changes
 }

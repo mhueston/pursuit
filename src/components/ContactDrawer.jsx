@@ -1,10 +1,11 @@
-import { EMPTY_CONTACT, roleLine } from '../lib/contacts'
+import { EMPTY_CONTACT, roleLine, saveContact } from '../lib/contacts'
 import { toFormValues } from '../lib/db'
 import useDrawerForm from '../lib/useDrawerForm'
 import Drawer, { closeDrawer } from './Drawer'
 import Field, { DrawerButtons, inputClass } from './FormField'
 import TouchpointsSection from './TouchpointsSection'
 import JobsSection from './JobsSection'
+import MessageStarters from './coach/MessageStarters'
 
 /*
   The side panel for adding or editing a contact.
@@ -23,6 +24,13 @@ export default function ContactDrawer({ contact, onSave, onDelete, onClose, onCo
   // so we update the form and the page to match.
   function handleTouchpointLogged(updated) {
     setValues((v) => ({ ...v, last_contacted: updated.last_contacted ?? '' }))
+    onContactChanged(updated)
+  }
+
+  // Picking a coach suggestion saves the follow-up date right away.
+  async function handlePickFollowUp(date) {
+    const updated = await saveContact(contact.id, { follow_up_on: date })
+    setValues((v) => ({ ...v, follow_up_on: date }))
     onContactChanged(updated)
   }
 
@@ -113,7 +121,12 @@ export default function ContactDrawer({ contact, onSave, onDelete, onClose, onCo
         </p>
       ) : (
         <>
-          <TouchpointsSection contact={{ ...contact, last_contacted: values.last_contacted || null }} onLogged={handleTouchpointLogged} />
+          <TouchpointsSection
+            contact={{ ...contact, last_contacted: values.last_contacted || null, follow_up_on: values.follow_up_on || null }}
+            onLogged={handleTouchpointLogged}
+            onPickFollowUp={handlePickFollowUp}
+          />
+          <MessageStarters contact={{ ...contact, ...values }} />
           <JobsSection contact={contact} />
         </>
       )}

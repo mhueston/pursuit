@@ -79,4 +79,6 @@ Every table uses Supabase **Row Level Security**. Each row stores the `user_id` 
 - [x] Step 3: Contacts CRM, touchpoint log, and linking contacts to applications
 - [x] Step 4: Today view with an Up next list, weekly goal, and pipeline
 - [x] Step 5: Deploy to Vercel (vercel.json sends every page to the app so refreshes work)
-- [ ] Step 6: Add to madisonhueston.com with a case study
+- [x] Step 6: Coach (follow-up timing, stage tips, resume tailoring helper, message starters, Guide page)
+- [ ] Step 7: Import applications from email (Gmail scan + paste)
+- [ ] Step 8: Add to madisonhueston.com with a case study

@@ -7,6 +7,7 @@ import AuthPage from './pages/AuthPage'
 import TodayPage from './pages/TodayPage'
 import ApplicationsPage from './pages/ApplicationsPage'
 import ContactsPage from './pages/ContactsPage'
+import GuidePage from './pages/GuidePage'
 import SetupNeeded from './pages/SetupNeeded'
 
 // The map of the app: which URL shows which page.
@@ -25,6 +26,7 @@ export default function App() {
               <Route index element={<TodayPage />} />
               <Route path="applications" element={<ApplicationsPage />} />
               <Route path="contacts" element={<ContactsPage />} />
+              <Route path="guide" element={<GuidePage />} />
             </Route>
           </Route>
 

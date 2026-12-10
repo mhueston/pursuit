@@ -6,6 +6,7 @@ const NAV = [
   { to: '/', label: 'Today', end: true },
   { to: '/applications', label: 'Applications' },
   { to: '/contacts', label: 'Contacts' },
+  { to: '/guide', label: 'Guide' },
 ]
 
 // The frame around every logged-in page: a light top bar and the
